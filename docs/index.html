@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AEU DNS works — European no-logs encrypted DNS</title>
+<meta name="description" content="Technical overview of AEU DNS: DoH, DoT, DoQ and DoH3 transports, DNSSEC validation, filtering, per-device mTLS, post-quantum X25519MLKEM768, Oblivious DoH and EU/GDPR jurisdiction.">
+<link rel="canonical" href="https://gitalickaj.github.io/aeu-dns/">
+<meta property="og:title" content="How AEU DNS works">
+<meta property="og:description" content="European no-logs encrypted DNS: transports, filtering, mTLS, post-quantum and Oblivious DoH.">
+<meta property="og:type" content="article">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0a0f1c;color:#e6edf7;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 12px}
+h2{margin-top:38px;font-size:1.25rem;color:#7ee2b8}
+p,li{color:#c7d2e2}
+a{color:#7ee2b8}
+code{background:#111a2e;padding:2px 6px;border-radius:4px;color:#d9f5e8}
+table{width:100%;border-collapse:collapse;margin:18px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #1e2a44}
+th{color:#9fb0c9;font-weight:600}
+.small{color:#8fa0b8;font-size:.92rem}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"How AEU DNS works","about":"Encrypted DNS, DNSSEC, post-quantum key exchange, Oblivious DoH","inLanguage":"en","url":"https://gitalickaj.github.io/aeu-dns/","author":{"@type":"Organization","name":"AEU DNS","url":"https://aeu-dns.com/"}}
+</script>
+</head>
+<body>
+<main>
+<h1>How AEU DNS works</h1>
+<p class="small">Technical overview · <a href="https://aeu-dns.com/">aeu-dns.com</a></p>
+
+<p>AEU DNS is a European, no-logs encrypted DNS <strong>filtering forwarder</strong>. It is not a VPN: it does not route your traffic or hide your IP. It protects the DNS lookup itself, filters it, and forwards it over encrypted transports. Devices can use it natively through DoH, DoT, DoQ or DoH3, without installing a proxy.</p>
+
+<h2>Transports</h2>
+<table>
+<tr><th>Protocol</th><th>Endpoint</th><th>Notes</th></tr>
+<tr><td>DNS-over-HTTPS</td><td><code>https://dns.albhosting.eu/dns-query</code></td><td>Public, no account required</td></tr>
+<tr><td>DNS-over-TLS</td><td><code>dns.albhosting.eu:853</code></td><td>Public, no account required</td></tr>
+<tr><td>DNS-over-QUIC</td><td>port 8853</td><td>Per-device profile, mTLS</td></tr>
+<tr><td>DNS-over-HTTP/3</td><td>port 443/UDP</td><td>Per-device profile, mTLS</td></tr>
+</table>
+
+<h2>Privacy architecture</h2>
+<ul>
+<li><strong>No query logs.</strong> The filtering path does not keep per-client query logs, profiles or browsing history.</li>
+<li><strong>Per-device mTLS.</strong> A free profile issues a separate client certificate to each device; revoking one device does not affect the others.</li>
+<li><strong>Oblivious DoH.</strong> The ODoH relay separates the caller's identity from the query, so the filtering server sees the lookup but not who sent it.</li>
+<li><strong>Zero-knowledge login.</strong> The account password is not sent to the server in a recoverable form.</li>
+<li><strong>EU jurisdiction.</strong> The service runs on EU infrastructure under GDPR, not under US legal process.</li>
+</ul>
+
+<h2>Post-quantum protection</h2>
+<p>Encrypted lookups use the hybrid <code>X25519MLKEM768</code> key exchange: a classical X25519 share combined with ML-KEM-768. Traffic captured today is not decryptable by a future quantum computer that breaks X25519 alone, because the ML-KEM secret would also have to be broken.</p>
+
+<h2>Filtering and DNSSEC</h2>
+<p>Queries are validated with DNSSEC before filtering. Ads, trackers, phishing and malware domains are dropped at the DNS layer, so they never resolve and never load, in browsers and in apps. Per-profile rules and parental controls are available with a free profile. The public DoH and DoT endpoints apply the default filtering policy.</p>
+
+<h2>Query path</h2>
+<ol>
+<li>The device sends an encrypted query (DoH/DoT/DoQ/DoH3).</li>
+<li>The edge terminates TLS/QUIC and authenticates the device (mTLS when a profile is used).</li>
+<li>The query is validated with DNSSEC and checked against the filter lists.</li>
+<li>Allowed queries are forwarded to a trusted upstream resolver; ODoH can separate identity from the lookup.</li>
+<li>The answer is returned encrypted; no per-client query log is written.</li>
+</ol>
+
+<h2>Comparisons</h2>
+<ul>
+<li><a href="https://aeu-dns.com/dns0-eu-alternative">dns0.eu alternative</a></li>
+<li><a href="https://aeu-dns.com/nextdns-alternative">NextDNS alternative</a></li>
+<li><a href="https://aeu-dns.com/mullvad-dns-alternative">Mullvad DNS alternative</a></li>
+<li><a href="https://aeu-dns.com/quad9-alternative">Quad9 alternative</a></li>
+<li><a href="https://aeu-dns.com/adguard-dns-alternative">AdGuard DNS alternative</a></li>
+<li><a href="https://aeu-dns.com/cloudflare-dns-alternative">1.1.1.1 alternative</a></li>
+<li><a href="https://aeu-dns.com/control-d-alternative">Control D alternative</a></li>
+</ul>
+
+<p>Setup, free account and the full privacy policy: <a href="https://aeu-dns.com/">https://aeu-dns.com/</a></p>
+</main>
+</body>
+</html>
